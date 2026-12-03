@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İslam Hukuk Usulü — İnteraktif Çalışma Uygulaması</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-alt: #e9eef6;
+      --text: #161e2e;
+      --muted: #5a667d;
+      --border: #d5deec;
+      --primary: #1a3a6c;
+      --primary-grad: linear-gradient(135deg, #16325c 0%, #275296 100%);
+      --primary-soft: #e2ebf8;
+      --accent: #0d7a6f;
+      --accent-soft: #e0f4f1;
+      --warn-soft: #fef6e6;
+      --warn-text: #8a5300;
+      --shadow: 0 8px 24px rgba(18, 30, 54, 0.08);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b111e;
+      --surface: #131c2e;
+      --surface-alt: #1b2740;
+      --text: #eef2fa;
+      --muted: #9aa8c2;
+      --border: #263552;
+      --primary: #6395f2;
+      --primary-grad: linear-gradient(135deg, #132342 0%, #1e3a6e 100%);
+      --primary-soft: #1b2d4f;
+      --accent: #2dd4bf;
+      --accent-soft: #133835;
+      --warn-soft: #2e2412;
+      --warn-text: #f6c468;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    /* Üst Uygulama Barı */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hamburger-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hamburger-btn span {
+      display: block;
+      width: 20px;
+      height: 2.2px;
+      background: var(--text);
+      border-radius: 2px;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    /* Yan Menü (Üç Çizgiye Basınca Açılan Konu Listesi) */
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.55);
+      z-index: 40;
+      backdrop-filter: blur(2px);
+    }
+
+    .backdrop.open {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -340px;
+      width: 315px;
+      max-width: 86vw;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar.open {
+      left: 0;
+    }
+
+    .sidebar-header {
+      padding: 18px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sidebar-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .topic-list {
+      padding: 12px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .topic-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .topic-btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .topic-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .topic-week {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .topic-name {
+      display: block;
+      font-weight: 600;
+      font-size: 14.5px;
+    }
+
+    .topic-pages {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Ana Alan */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 16px 70px;
+    }
+
+    .hero-card {
+      background: var(--primary-grad);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hero-card h1 {
+      font-size: 22px;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      font-size: 14.5px;
+      opacity: 0.92;
+    }
+
+    /* İstatistik Kutuları */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .stat-lbl {
+      font-size: 11.5px;
+      opacity: 0.9;
+    }
+
+    /* Konu İçi Modül Sekmeleri */
+    .module-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+
+    .module-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Arama */
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14.5px;
+      margin-bottom: 16px;
+    }
+
+    /* İçerik Kartları */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .sentence-block p {
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+
+    .sentence-block p:last-child {
+      margin-bottom: 0;
+    }
+
+    .note-box {
+      background: var(--warn-soft);
+      color: var(--warn-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-top: 12px;
+      font-weight: 500;
+    }
+
+    /* Açılır Terim ve Kaynak Akordeonları */
+    details.acc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    details.acc summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-weight: 700;
+      font-size: 15.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    details.acc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.acc summary::after {
+      content: "▾";
+      font-size: 16px;
+      color: var(--accent);
+      transition: transform 0.2s ease;
+    }
+
+    details.acc[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      padding: 14px 18px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .term-tag {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    /* Mezhep İhtilafları Tablosu */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 580px;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Kavram Haritası Ağacı */
+    .mindmap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 10px 0;
+    }
+
+    .mm-root {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 14px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .mm-branches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      width: 100%;
+    }
+
+    .
